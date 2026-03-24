@@ -24,7 +24,7 @@ const CLS = 'gamepad-selected';
 
 // Selector for all natively interactive elements (buttons, links, etc.)
 const INTERACTIVE =
-  'button:not(:disabled), a[href], input:not([type="hidden"]), select, textarea, [data-gamepad-selectable], [tabindex]:not([tabindex="-1"])';
+  'button:not(:disabled), a[href], input:not([type="hidden"]), select, textarea, label, [data-gamepad-selectable], [tabindex]:not([tabindex="-1"])';
 
 /**
  * Gamepad spatial-cursor navigation hook.
