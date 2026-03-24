@@ -224,6 +224,7 @@ export default function PlayerInputPopUp() {
           ? styles.optOptionsContainer
           : styles.optionsContainer
       }
+      data-gamepad-scope="200"
     >
       <div className={styles.popupContent}>
         <div className={styles.optionsTitleContainer}>
@@ -234,7 +235,7 @@ export default function PlayerInputPopUp() {
             </h4>
           </div>
           {inputPopUp.popup?.canClose ? (
-            <div className={styles.inputPopUpCloseIcon} onClick={onPassTurn}>
+            <div className={styles.inputPopUpCloseIcon} onClick={onPassTurn} data-gamepad-close>
               <FaTimes title="Close Popup" />
             </div>
           ) : null}

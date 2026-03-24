@@ -102,9 +102,10 @@ export const CardListZone = () => {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           key="playerInputPopupBox"
+          data-gamepad-scope="500"
         >
           <div className={styles.cardListTitleContainer}>
-            <div className={styles.cardListCloseIcon} onClick={closeCardList}>
+            <div className={styles.cardListCloseIcon} onClick={closeCardList} data-gamepad-close>
               <FaTimes title="Close Dialog" />
             </div>
             <div className={styles.cardListTitle}>

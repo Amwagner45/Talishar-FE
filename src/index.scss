@@ -10,13 +10,13 @@ $primary-700: #f9a91e;
   --theme-card-background: #1e2329;
   --theme-section-background: linear-gradient(135deg, rgba(30, 35, 41, 0.8) 0%, rgba(26, 31, 38, 0.9) 100%);
   --theme-section-background-transparent: rgba(30, 35, 41, 0.95);
-  
+
   // Text colors
   --theme-text: #f4eded;
   --theme-text-secondary: #e0e0e0;
   --theme-text-muted: rgba(255, 255, 255, 0.6);
   --color: #f4eded;
-  
+
   // Heading colors
   --h1-color: #f4eded;
   --h2-color: #e0e0e0;
@@ -24,31 +24,31 @@ $primary-700: #f9a91e;
   --h4-color: #c8c8c8;
   --h5-color: #bcbcbc;
   --h6-color: #b0b0b0;
-  
+
   // Primary colors
   --theme-primary: #d4af37;
   --theme-primary-inverse: #000000;
   --theme-primary-hover: #e8c547;
   --theme-primary-focus: rgba(212, 175, 55, 0.125);
-  
+
   // Secondary colors
   --theme-secondary: #606569;
   --theme-secondary-hover: #757a7f;
   --theme-secondary-inverse: #ffffff;
   --theme-secondary-focus: rgba(96, 101, 105, 0.125);
-  
+
   // Tertiary colors
   --theme-tertiary: #4a5056;
   --theme-tertiary-hover: #5a6066;
   --theme-tertiary-inverse: #ffffff;
   --theme-tertiary-focus: rgba(74, 80, 86, 0.125);
-  
+
   // Contrast colors
   --theme-contrast: #f4eded;
   --theme-contrast-hover: #ffffff;
   --theme-contrast-inverse: #000000;
   --theme-contrast-focus: rgba(244, 237, 237, 0.125);
-  
+
   // Borders and UI
   --theme-border: rgba(255, 255, 255, 0.2);
   --theme-border-light: rgba(255, 255, 255, 0.1);
@@ -57,24 +57,24 @@ $primary-700: #f9a91e;
   --theme-form-background: #33383d;
   --theme-form-border: #797c80;
   --theme-form-active: #33383d;
-  
+
   // Dropdown colors
   --dropdown-background-color: #33383d;
   --dropdown-border-color: #797c80;
   --dropdown-color: #f4eded;
   --dropdown-hover-background-color: rgba(212, 175, 55, 0.15);
-  
+
   // Status colors
   --theme-alarm: #c62828;
   --theme-success: #28a745;
   --theme-warning: #feca57;
   --theme-danger: #c41e3a;
-  
+
   // Overlays
   --theme-near-black: rgba(0, 0, 0, 0.95);
   --theme-overlay: rgba(0, 0, 0, 0.7);
   --modal-overlay-background-color: rgba(0, 0, 0, 0.8);
-  
+
   // Legacy variables for backward compatibility
   --snow: var(--theme-text);
   --white: var(--theme-text);
@@ -85,20 +85,20 @@ $primary-700: #f9a91e;
   --primary-hover: var(--theme-primary-hover);
   --primary-focus: var(--theme-primary-focus);
   --alarm: var(--theme-alarm);
-  
+
   --secondary: var(--theme-secondary);
   --secondary-hover: var(--theme-secondary-hover);
   --secondary-inverse: var(--theme-secondary-inverse);
   --secondary-focus: var(--theme-secondary-focus);
-  
+
   --tertiary: var(--theme-tertiary);
   --tertiary-hover: var(--theme-tertiary-hover);
-  
+
   --contrast: var(--theme-contrast);
   --contrast-hover: var(--theme-contrast-hover);
   --contrast-inverse: var(--theme-contrast-inverse);
   --contrast-focus: var(--theme-contrast-focus);
-  
+
   --card-background-color: var(--theme-card-background);
   --form-element-background-color: var(--theme-form-background);
   --form-element-active-background-color: var(--theme-form-active);
@@ -167,7 +167,7 @@ body {
   background-size: cover;
   background-color: var(--theme-card-background);
   color: var(--theme-text);
-  
+
   /* Chrome, Edge, Safari scrollbar styling */
   scrollbar-width: thin;
   scrollbar-color: #606569 transparent;
@@ -210,7 +210,7 @@ dialog {
   max-width: unset !important;
   max-height: unset !important;
   inset: unset !important;
-  
+
   /* Center the dialog */
   position: fixed !important;
   top: 50% !important;
@@ -230,12 +230,10 @@ h6 {
 
 button.primary,
 [role='button'].primary {
-  background: linear-gradient(
-    180deg,
-    #dbb83c 0%,
-    #c8a228 55%,
-    #b58d15 100%
-  ) !important;
+  background: linear-gradient(180deg,
+      #dbb83c 0%,
+      #c8a228 55%,
+      #b58d15 100%) !important;
   border-color: #9e7b0f !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
@@ -245,12 +243,10 @@ button.primary,
   transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 
   &:hover:not(:disabled):not([aria-busy='true']) {
-    background: linear-gradient(
-      180deg,
-      #e8c848 0%,
-      #d4af37 55%,
-      #c8a228 100%
-    ) !important;
+    background: linear-gradient(180deg,
+        #e8c848 0%,
+        #d4af37 55%,
+        #c8a228 100%) !important;
     border-color: #b58d15 !important;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.22),
@@ -260,11 +256,9 @@ button.primary,
   }
 
   &:active:not(:disabled):not([aria-busy='true']) {
-    background: linear-gradient(
-      180deg,
-      #b58d15 0%,
-      #9e7b0f 100%
-    ) !important;
+    background: linear-gradient(180deg,
+        #b58d15 0%,
+        #9e7b0f 100%) !important;
     border-color: #8a6c0a !important;
     box-shadow:
       inset 0 2px 5px rgba(0, 0, 0, 0.25),
@@ -279,4 +273,28 @@ button.primary,
     transform: none !important;
     background: var(--theme-primary, #d4af37) !important;
   }
+}
+
+/* ── Gamepad cursor highlight ── */
+.gamepad-selected {
+  outline: 3px solid #00ffff !important;
+  outline-offset: 6px;
+  box-shadow: 0 0 12px 4px rgba(0, 255, 255, 0.45);
+  z-index: 10;
+  position: relative;
+}
+
+/* ── Gamepad free cursor (LT hold) ── */
+.gamepad-free-cursor {
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #00ffff;
+  border-radius: 50%;
+  background: rgba(0, 255, 255, 0.25);
+  box-shadow: 0 0 8px 2px rgba(0, 255, 255, 0.5);
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: left 0.03s linear, top 0.03s linear;
 }

@@ -96,6 +96,9 @@ export default function CardPopUp({
       onHoverStart={onHoverStart}
       onHoverEnd={onHoverEnd}
       ref={ref}
+      data-card-number={cardNumber}
+      {...(isOpponent ? { 'data-is-opponent': 'true' } : {})}
+      {...(onClick ? { 'data-gamepad-selectable': true } : {})}
     >
       {children}
     </motion.div>

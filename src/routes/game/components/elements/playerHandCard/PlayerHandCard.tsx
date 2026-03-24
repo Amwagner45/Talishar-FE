@@ -193,6 +193,7 @@ export const PlayerHandCard = ({
       })}
       style={{ touchAction: 'none', zIndex }}
       onClick={handleOnClick}
+      data-gamepad-selectable
       onTapStart={startPressTimer}
       onTap={stopPressTimer}
       onDragStart={handleDragStart}

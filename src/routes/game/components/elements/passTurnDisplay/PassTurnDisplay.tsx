@@ -135,7 +135,7 @@ export default function PassTurnDisplay() {
   if (canPassPhase === true) {
     return (
       <>
-        <div className={styles.passTurnDisplayActive} onClick={onPassTurn}>
+        <div className={styles.passTurnDisplayActive} onClick={onPassTurn} data-gamepad-selectable>
           <div> PASS </div>
           <div className={styles.subThing}>[spacebar]</div>
         </div>

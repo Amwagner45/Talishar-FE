@@ -256,6 +256,7 @@ export default function OptionsMenu() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           key="optionsMenuPopup"
+          data-gamepad-scope="500"
         >
           <div className={styles.optionsTitleContainer}>
             <hgroup className={styles.optionsTitle}>
@@ -266,6 +267,7 @@ export default function OptionsMenu() {
               className={styles.optionsMenuCloseIcon}
               onClick={closeOptions}
               data-testid="close-button"
+              data-gamepad-close
             >
               <FaTimes title="Close Settings Menu" />
             </div>

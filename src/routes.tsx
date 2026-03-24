@@ -35,6 +35,7 @@ import AuthVerify from 'routes/auth/verify';
 import MetafySignup from 'routes/auth/MetafySignup';
 import AdsTest from 'routes/ads/AdsTest';
 import Learn from 'routes/learn/Learn';
+import useGamepadCursor from 'hooks/useGamepadCursor';
 
 const PlayGuard = ({ children }: { children: JSX.Element }) => {
   const [searchParams] = useKnownSearchParams();
@@ -146,10 +147,13 @@ const ModGuard = ({ children }: { children: JSX.Element }) => {
   return children;
 };
 
+/** Top-level layout that enables gamepad cursor on every page. */
+const GamepadLayout = () => { useGamepadCursor(); return <Outlet />; };
+
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <Route errorElement={<ErrorPage />}>
-      <Route element={<Outlet />}>
+      <Route element={<GamepadLayout />}>
         <Route
           path="game/play/:gameID"
           element={

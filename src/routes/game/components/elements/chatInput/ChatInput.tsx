@@ -275,6 +275,7 @@ const ChatWheel = ({ usePrimary = false }: { usePrimary?: boolean }) => {
                 ref={refs.setFloating}
                 style={floatingStyles}
                 className={styles.popOver}
+                data-gamepad-scope="1000"
                 {...getFloatingProps()}
               >
                 <div className={styles.chatOptionsContainer}>
