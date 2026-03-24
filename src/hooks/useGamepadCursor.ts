@@ -50,6 +50,8 @@ const useGamepadCursor = () => {
   const previewCard = useRef<string | null>(null);
   const freeCursor = useRef({ x: 0, y: 0 });
   const lastHover = useRef<Element | null>(null);
+  const selectOpen = useRef(false);
+  const selectOrigIdx = useRef(0);
   const dispatch = useAppDispatch();
 
   const dispatchClose = useCallback(() => {
@@ -238,31 +240,76 @@ const useGamepadCursor = () => {
             if (Math.abs(lx) > Math.abs(ly)) dx = lx > 0 ? 1 : -1;
             else dy = ly > 0 ? 1 : -1;
           }
-          if (dx || dy) {
-            const now = performance.now();
-            if (now - navTimeRef.current > NAV_REPEAT_MS) {
-              navTimeRef.current = now;
-              const { els, isGame } = getTargets();
-              if (els.length) {
-                if (!selRef.current || !els.includes(selRef.current)) {
-                  // Default: bottom-most on game pages, top-most otherwise
-                  select(els.reduce((a, b) => {
-                    const ay = a.getBoundingClientRect().top, by = b.getBoundingClientRect().top;
-                    return isGame ? (by > ay ? b : a) : (by < ay ? b : a);
-                  }));
-                } else {
-                  const n = nearest(selRef.current, els, dx, dy);
-                  if (n) select(n);
+
+          // When a <select> is in edit mode, route d-pad/A/B to option cycling
+          if (selectOpen.current && selRef.current instanceof HTMLSelectElement) {
+            const sel = selRef.current;
+            if (dy) {
+              const now = performance.now();
+              if (now - navTimeRef.current > NAV_REPEAT_MS) {
+                navTimeRef.current = now;
+                const next = sel.selectedIndex + (dy > 0 ? 1 : -1);
+                if (next >= 0 && next < sel.options.length) {
+                  sel.selectedIndex = next;
+                  sel.dispatchEvent(new Event('change', { bubbles: true }));
                 }
               }
             }
+            // A → confirm selection
+            if (a && !prev.a) { selectOpen.current = false; }
+            // B → revert to original value and exit
+            if (b && !prev.b) {
+              sel.selectedIndex = selectOrigIdx.current;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              selectOpen.current = false;
+            }
+          } else {
+            // ── Normal spatial navigation ──
+            if (dx || dy) {
+              const now = performance.now();
+              if (now - navTimeRef.current > NAV_REPEAT_MS) {
+                navTimeRef.current = now;
+                const { els, isGame } = getTargets();
+                if (els.length) {
+                  if (!selRef.current || !els.includes(selRef.current)) {
+                    select(els.reduce((a, b) => {
+                      const ay = a.getBoundingClientRect().top, by = b.getBoundingClientRect().top;
+                      return isGame ? (by > ay ? b : a) : (by < ay ? b : a);
+                    }));
+                  } else {
+                    const n = nearest(selRef.current, els, dx, dy);
+                    if (n) select(n);
+                  }
+                }
+              }
+            }
+
+            // A → context-aware activation
+            if (a && !prev.a && selRef.current) {
+              const el = selRef.current;
+              if (el instanceof HTMLSelectElement) {
+                // Enter inline select-edit mode (no native dropdown)
+                selectOpen.current = true;
+                selectOrigIdx.current = el.selectedIndex;
+                el.focus();
+              } else if (el instanceof HTMLInputElement) {
+                const t = el.type.toLowerCase();
+                if (t === 'checkbox' || t === 'radio') {
+                  el.click();
+                } else {
+                  // Text-like inputs: focus to activate typing / virtual keyboard
+                  el.focus();
+                }
+              } else if (el instanceof HTMLTextAreaElement) {
+                el.focus();
+              } else {
+                el.click();
+              }
+            }
+
+            // B → close overlay
+            if (b && !prev.b) { dispatchClose(); select(null); }
           }
-
-          // A → click
-          if (a && !prev.a && selRef.current) selRef.current.click();
-
-          // B → close overlay
-          if (b && !prev.b) { dispatchClose(); select(null); }
         }
 
         // Save button states
