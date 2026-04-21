@@ -88,9 +88,32 @@ const TriggerOrdering = ({ topCards }: { topCards: Card[] }) => {
     processInputAPI(body);
   };
 
+  // Gamepad LB/RB: swap a trigger card with its neighbour
+  useEffect(() => {
+    const handleSwap = (e: Event) => {
+      const { element, direction } = (e as CustomEvent).detail as { element: HTMLElement; direction: number };
+      const cardEl = (element.closest('[data-card-number]') ?? element.querySelector('[data-card-number]')) as HTMLElement | null;
+      const cardNumber = cardEl?.dataset.cardNumber;
+      if (!cardNumber) return;
+
+      setCardListTop((prev) => {
+        const idx = prev.findIndex((c) => c.cardNumber === cardNumber);
+        if (idx === -1) return prev;
+        const target = idx + direction;
+        if (target < 0 || target >= prev.length) return prev;
+        const next = [...prev];
+        [next[idx], next[target]] = [next[target], next[idx]];
+        change = true;
+        return next;
+      });
+    };
+    window.addEventListener('gamepad-trigger-swap', handleSwap);
+    return () => window.removeEventListener('gamepad-trigger-swap', handleSwap);
+  }, []);
+
   const cardInLayer: string[] = [];
   return (
-    <div className={classNames(styles.newOptForm, styles.optFormContainer)}>
+    <div className={classNames(styles.newOptForm, styles.optFormContainer)} data-gamepad-triggers>
       <div
         className={classNames(
           styles.newOptForm,

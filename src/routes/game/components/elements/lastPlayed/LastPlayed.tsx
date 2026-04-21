@@ -112,7 +112,13 @@ export default function LastPlayed() {
   const canNext = index < recentlyPlayed.length - 1;
 
   return (
-    <div className={styles.container}>
+    <div
+      className={styles.container}
+      data-gamepad-recently-played
+      data-gamepad-selectable
+      data-rp-index={index}
+      data-rp-count={recentlyPlayed.length}
+    >
       <div className={styles.header}>
         <span className={styles.label}>Recently Played</span>
         <div className={styles.arrows}>
@@ -140,7 +146,7 @@ export default function LastPlayed() {
           style={{ transform: `translateX(-${index * (isStreamerMode ? 90 : 70)}%)` }}
         >
           {recentlyPlayed.map((card, i) => (
-            <div className={classNames(styles.slide, { [styles.streamerSlide]: isStreamerMode })} key={`${card.cardNumber}-${i}`}>
+            <div className={classNames(styles.slide, { [styles.streamerSlide]: isStreamerMode })} key={`${card.cardNumber}-${i}`} data-rp-slide={i}>
               <CardSlide
                 card={card}
                 playerID={gameInfo.playerID}

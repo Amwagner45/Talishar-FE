@@ -428,6 +428,33 @@ export default function PlayerHand() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMuted, playDrawingCardsSound]);
 
+  // Gamepad LB/RB: swap the selected hand card with its neighbour
+  useEffect(() => {
+    const handleSwap = (e: Event) => {
+      const { element, direction } = (e as CustomEvent).detail as { element: HTMLElement; direction: number };
+      // Find the card number from the selected element
+      const cardEl = (element.closest('[data-card-number]') ?? element.querySelector('[data-card-number]')) as HTMLElement | null;
+      const cardNumber = cardEl?.dataset.cardNumber ?? element.dataset.cardNumber;
+      if (!cardNumber) return;
+
+      setOrderedHandIds((currentOrder) => {
+        // Find the hand card whose cardNumber matches
+        const idx = currentOrder.findIndex((id) => {
+          const entry = handCardsWithStableIds.find((c) => c.id === id);
+          return entry?.card.cardNumber === cardNumber;
+        });
+        if (idx === -1) return currentOrder;
+        const target = idx + direction;
+        if (target < 0 || target >= currentOrder.length) return currentOrder;
+        const next = [...currentOrder];
+        [next[idx], next[target]] = [next[target], next[idx]];
+        return next;
+      });
+    };
+    window.addEventListener('gamepad-hand-swap', handleSwap);
+    return () => window.removeEventListener('gamepad-hand-swap', handleSwap);
+  }, [handCardsWithStableIds]);
+
   if (
     arsenalCards === undefined ||
     arsenalCards.length === 0 ||
@@ -456,6 +483,7 @@ export default function PlayerHand() {
           <div
             ref={handRowRef}
             className={styles.handRow}
+            data-gamepad-hand-row
             style={
               lengthOfCards > 5
                 ? ({ '--card-count': lengthOfCards } as React.CSSProperties)

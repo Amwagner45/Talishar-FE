@@ -46,7 +46,7 @@ const INTERACTIVE =
 const useGamepadCursor = () => {
   const selRef = useRef<HTMLElement | null>(null);
   const navTimeRef = useRef(0);
-  const prevBtn = useRef({ a: false, b: false, x: false, y: false, start: false, r3: false, rt: false, lt: false });
+  const prevBtn = useRef({ a: false, b: false, x: false, y: false, start: false, back: false, r3: false, rt: false, lt: false, lb: false, rb: false });
   const previewCard = useRef<string | null>(null);
   const freeCursor = useRef({ x: 0, y: 0 });
   const lastHover = useRef<Element | null>(null);
@@ -139,7 +139,9 @@ const useGamepadCursor = () => {
         const btn = (i: number) => gp.buttons[i]?.pressed ?? false;
         const a = btn(GAMEPAD_BUTTONS.A), b = btn(GAMEPAD_BUTTONS.B);
         const x = btn(GAMEPAD_BUTTONS.X), y = btn(GAMEPAD_BUTTONS.Y);
-        const start = btn(GAMEPAD_BUTTONS.START), r3 = btn(GAMEPAD_BUTTONS.R_STICK);
+        const start = btn(GAMEPAD_BUTTONS.START), back = btn(GAMEPAD_BUTTONS.BACK);
+        const r3 = btn(GAMEPAD_BUTTONS.R_STICK);
+        const lb = btn(GAMEPAD_BUTTONS.LB), rb = btn(GAMEPAD_BUTTONS.RB);
         const rt = btn(GAMEPAD_BUTTONS.RT);
         const ltVal = gp.buttons[GAMEPAD_BUTTONS.LT]?.value ?? 0;
         const lt = ltVal > LT_THRESHOLD;
@@ -189,10 +191,13 @@ const useGamepadCursor = () => {
         } else {
           if (prev.lt) { dot.style.display = 'none'; clearHover(); }
 
-          // Start → focus menu area (auto-detect buttons near top of viewport)
+          // Start → focus menu area (top-right buttons: undo, settings, etc.)
           if (start && !prev.start) {
             const { els } = getTargets();
-            const menuBtns = els.filter(el => el.getBoundingClientRect().top < innerHeight * 0.12);
+            const menuBtns = els.filter(el => {
+              const r = el.getBoundingClientRect();
+              return r.top < innerHeight * 0.12 && r.left > innerWidth * 0.4;
+            });
             if (menuBtns.length) select(menuBtns[0]);
           }
 
@@ -223,6 +228,77 @@ const useGamepadCursor = () => {
                   xCoord: rc.left < innerWidth / 2 ? rc.right : rc.left,
                   yCoord: rc.top < innerHeight / 2 ? rc.bottom : rc.top,
                   isOpponent: (cardEl?.dataset.isOpponent ?? selRef.current.dataset.isOpponent) === 'true'
+                }));
+                previewCard.current = num;
+              }
+            }
+          }
+
+          // ── LB / RB → swap hand cards or trigger order ──
+          if ((lb && !prev.lb) || (rb && !prev.rb)) {
+            const dir = rb ? 1 : -1;
+            // Check if we're on a hand card (inside hand row)
+            const handRow = selRef.current?.closest('[data-gamepad-hand-row]');
+            if (handRow && selRef.current) {
+              window.dispatchEvent(new CustomEvent('gamepad-hand-swap', { detail: { element: selRef.current, direction: dir } }));
+            } else {
+              // Check if we're inside a trigger reorder area
+              const reorderArea = selRef.current?.closest('[data-gamepad-triggers]');
+              if (reorderArea && selRef.current) {
+                window.dispatchEvent(new CustomEvent('gamepad-trigger-swap', { detail: { element: selRef.current, direction: dir } }));
+              } else {
+                // Recently-played carousel: cycle with LB/RB
+                const rpContainer = selRef.current?.closest('[data-gamepad-recently-played]') as HTMLElement | null;
+                if (rpContainer) {
+                  const curIdx = parseInt(rpContainer.dataset.rpIndex ?? '0', 10);
+                  const count = parseInt(rpContainer.dataset.rpCount ?? '0', 10);
+                  const nextIdx = curIdx + dir;
+                  if (nextIdx >= 0 && nextIdx < count) {
+                    // Click the correct arrow button
+                    const arrowBtn = rpContainer.querySelectorAll<HTMLButtonElement>('button');
+                    const target = dir < 0 ? arrowBtn[0] : arrowBtn[1];
+                    if (target && !target.disabled) {
+                      dispatch(clearPopUp());
+                      target.click();
+                      // After React re-renders, show preview for the new card
+                      requestAnimationFrame(() => {
+                        const slide = rpContainer.querySelector<HTMLElement>(`[data-rp-slide="${nextIdx}"]`);
+                        const cardEl = slide?.querySelector<HTMLElement>('[data-card-number]');
+                        const num = cardEl?.dataset.cardNumber;
+                        if (num) {
+                          const rc = rpContainer.getBoundingClientRect();
+                          dispatch(setPopUp({
+                            cardNumber: num,
+                            xCoord: rc.left,
+                            yCoord: rc.top < innerHeight / 2 ? rc.bottom : rc.top,
+                            isOpponent: cardEl?.dataset.isOpponent === 'true'
+                          }));
+                          previewCard.current = num;
+                        }
+                      });
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          // ── Select (BACK) → focus recently played section and show preview ──
+          if (back && !prev.back) {
+            const rpContainer = document.querySelector<HTMLElement>('[data-gamepad-recently-played]');
+            if (rpContainer) {
+              select(rpContainer);
+              const curIdx = rpContainer.dataset.rpIndex ?? '0';
+              const slide = rpContainer.querySelector<HTMLElement>(`[data-rp-slide="${curIdx}"]`);
+              const cardEl = slide?.querySelector<HTMLElement>('[data-card-number]');
+              const num = cardEl?.dataset.cardNumber;
+              if (num) {
+                const rc = rpContainer.getBoundingClientRect();
+                dispatch(setPopUp({
+                  cardNumber: num,
+                  xCoord: rc.left,
+                  yCoord: rc.top < innerHeight / 2 ? rc.bottom : rc.top,
+                  isOpponent: cardEl?.dataset.isOpponent === 'true'
                 }));
                 previewCard.current = num;
               }
@@ -313,7 +389,7 @@ const useGamepadCursor = () => {
         }
 
         // Save button states
-        prevBtn.current = { a, b, x, y, start, r3, rt, lt };
+        prevBtn.current = { a, b, x, y, start, back, r3, rt, lt, lb, rb };
         break; // first connected pad only
       }
       raf = requestAnimationFrame(poll);
